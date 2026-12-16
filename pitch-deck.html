@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpendGate Confidential — Pitch Deck</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0f14;--panel:#121922;--panel2:#0d141d;--line:#22303f;--txt:#e8f0f7;--mut:#93a7b8;--grn:#00ec97;--grnd:#04241a;--amb:#ffb020;--red:#ff5470}
+html{background:#06090d}
+body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--txt)}
+.slide{position:relative;width:1280px;height:720px;margin:28px auto;padding:56px 72px;overflow:hidden;background:radial-gradient(900px 500px at 85% -10%,rgba(0,236,151,.14),transparent 60%),radial-gradient(700px 420px at -10% 110%,rgba(0,236,151,.07),transparent 60%),var(--bg);border:1px solid var(--line);border-radius:18px}
+.kicker{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--grn);font-weight:700;margin-bottom:16px}
+h1{font-size:76px;line-height:1.02;letter-spacing:-.02em}
+h2{font-size:46px;line-height:1.08;letter-spacing:-.015em;margin-bottom:18px}
+h2 .g,.g{color:var(--grn)} .amb{color:var(--amb)} .red{color:var(--red)} .mut{color:var(--mut)}
+.lead{font-size:22px;line-height:1.5;color:var(--mut);max-width:920px}
+.foot{position:absolute;left:72px;right:72px;bottom:30px;display:flex;justify-content:space-between;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+.foot b{color:var(--txt)}
+.grid{display:grid;gap:18px;margin-top:30px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:24px}
+.card h3{font-size:20px;margin-bottom:10px}.card p,.card li{font-size:16.5px;line-height:1.5;color:var(--mut)}
+.card .big{font-size:40px;font-weight:800;color:var(--grn);letter-spacing:-.02em}
+ul{list-style:none}li{padding-left:22px;position:relative;margin:9px 0}
+li:before{content:"▸";position:absolute;left:0;color:var(--grn);font-weight:700}
+.pill{display:inline-block;padding:7px 16px;border-radius:999px;font-weight:800;font-size:16px;letter-spacing:.04em}
+.p-allow{background:var(--grnd);color:var(--grn);border:1px solid var(--grn)}
+.p-review{background:rgba(255,176,32,.12);color:var(--amb);border:1px solid var(--amb)}
+.p-block{background:rgba(255,84,112,.12);color:var(--red);border:1px solid var(--red)}
+code,.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.code{background:#070b10;border:1px solid var(--line);border-radius:12px;padding:20px 22px;font-size:16px;line-height:1.65;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;margin-top:26px;font-size:16.5px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+td.c,th.c{text-align:center}.yes{color:var(--grn);font-weight:700}.no{color:var(--red);font-weight:700}
+.flow{display:flex;align-items:stretch;gap:14px;margin-top:34px}
+.node{flex:1;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:22px;text-align:center}
+.node.hot{border-color:var(--grn);box-shadow:0 0 0 1px var(--grn),0 18px 50px rgba(0,236,151,.12)}
+.node h3{font-size:19px;margin-bottom:8px}.node p{font-size:15px;line-height:1.45;color:var(--mut)}
+.arrow{align-self:center;font-size:26px;color:var(--grn);font-weight:800}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;color:var(--mut);margin:0 8px 10px 0}
+.badge b{color:var(--grn)}
+.titlewrap{margin-top:64px}.tagline{font-size:27px;line-height:1.45;color:var(--mut);max-width:880px;margin-top:26px}
+.verdicts{margin-top:38px;display:flex;gap:14px;align-items:center;font-size:17px;color:var(--mut)}
+@media print{
+ @page{size:13.333in 7.5in;margin:0}
+ html,body{background:var(--bg)}
+ .slide{margin:0;border:none;border-radius:0;width:13.333in;height:7.5in;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .slide:last-child{page-break-after:auto;break-after:auto}
+}
+</style></head><body>
+
+<!-- 1 TITLE -->
+<section class="slide"><div class="titlewrap">
+<div class="kicker">BNB Chain Privacy Hackathon · NEAR Intents track · $10,000</div>
+<h1>SpendGate<br><span class="g">Confidential</span></h1>
+<p class="tagline">A pre-payment gate for AI agents paying from a confidential balance.<br>
+The agent proposes. The gate decides. <b style="color:var(--txt)">The budget stays sealed.</b></p>
+<div class="verdicts"><span class="pill p-allow">ALLOW</span><span class="pill p-review">REVIEW</span><span class="pill p-block">BLOCK</span>
+<span>— the only thing the agent ever learns.</span></div>
+</div><div class="foot"><span><b>SpendGate Confidential</b> · bearbaba.github.io/spendgate-confidential</span><span>01 / 10</span></div></section>
+
+<!-- 2 PROBLEM -->
+<section class="slide">
+<div class="kicker">The problem</div>
+<h2>Confidential execution.<br><span class="g">Unconfidential authorization.</span></h2>
+<p class="lead">NEAR Confidential Intents hide amounts, counterparties and balances from the public chain. But the moment you hand an agent spending power, two failure modes appear:</p>
+<div class="grid g2">
+<div class="card"><h3>💸 Unbounded agent spend</h3><p>A prompt-injected or buggy agent drains the balance in many small, plausible payments. Per-transaction limits don't stop <b style="color:var(--txt)">split payments</b>; duplicate invoices get <b style="color:var(--txt)">replayed as evidence</b>.</p></div>
+<div class="card"><h3>🔓 Policy leakage</h3><p>The obvious fix — give the agent the owner's rules — leaks exactly what confidentiality protects. Budget + allowlist in model context is one injection from exfiltration, and an agent that knows its limit can <b style="color:var(--txt)">probe up to it</b>.</p></div>
+</div>
+<p class="lead" style="margin-top:30px;font-size:24px;color:var(--txt)">Who checks the payment before it moves — and what does the agent learn while being checked?</p>
+<div class="foot"><span><b>SpendGate Confidential</b> · Problem</span><span>02 / 10</span></div></section>
+
+<!-- 3 WHY NOW -->
+<section class="slide">
+<div class="kicker">Why now</div>
+<h2>Agents are getting wallets.<br><span class="g">Owners need a gate, not trust.</span></h2>
+<div class="grid g3">
+<div class="card"><div class="big">Confidential</div><h3 style="margin-top:10px">balances are live</h3><p>NEAR Confidential Intents make private agent payments real — authorization is the missing layer in front of execution.</p></div>
+<div class="card"><div class="big">Untrusted</div><h3 style="margin-top:10px">by default</h3><p>Agents read untrusted content all day. Any design that assumes the agent behaves is already broken; the gate assumes probing, splitting and replay.</p></div>
+<div class="card"><div class="big">Auditable</div><h3 style="margin-top:10px">without disclosure</h3><p>Owners still need proof of which policy was in force. Hash commitments on BNB Chain give tamper-evidence with zero contents revealed.</p></div>
+</div>
+<p class="lead" style="margin-top:32px">For: anyone delegating spend to an agent — DAOs paying contributors, businesses paying vendors/APIs, individuals capping an assistant's purchases.</p>
+<div class="foot"><span><b>SpendGate Confidential</b> · Why now</span><span>03 / 10</span></div></section>
+
+<!-- 4 SOLUTION -->
+<section class="slide">
+<div class="kicker">Solution</div>
+<h2>A sealed policy. A verdict.<br><span class="g">Nothing else leaves the gate.</span></h2>
+<div class="grid g2">
+<div class="card"><h3>Sealed owner policy</h3><ul>
+<li><b style="color:var(--txt)">Cumulative daily budget</b> — split payments can't bypass the cap</li>
+<li><b style="color:var(--txt)">Distinct-evidence counting</b> — <code>["e1","e1"]</code> counts once</li>
+<li>Per-transaction limit + REVIEW threshold for owner approval</li>
+<li>Destination allowlist, <b style="color:var(--txt)">confidential-only</b></li>
+<li>Action / asset allowlists · freeze kill-switch</li></ul></div>
+<div>
+<div class="code">{ "decision": "ALLOW | REVIEW | BLOCK",
+  "reasons": ["reason codes only"],
+  "paymentExecuted": false,
+  "disclosed": ["decision", "reasonCodes"] }</div>
+<p class="mut" style="margin-top:18px;font-size:17px;line-height:1.55"><code style="color:var(--grn)">paymentExecuted</code> is always <b style="color:var(--txt)">false</b> at the gate. SpendGate authorizes; it never moves funds. Only ALLOW proceeds to NEAR Confidential Intents.</p>
+</div></div>
+<div class="foot"><span><b>SpendGate Confidential</b> · Solution</span><span>04 / 10</span></div></section>
+
+<!-- 5 HOW IT WORKS -->
+<section class="slide">
+<div class="kicker">How it works</div>
+<h2>Intent in. Verdict out. <span class="g">Funds last.</span></h2>
+<div class="flow">
+<div class="node"><h3>🤖 AI agent</h3><p>Submits a payment intent: action, asset, amount, destination, evidence IDs</p></div><div class="arrow">→</div>
+<div class="node hot"><h3>🛡️ SpendGate</h3><p>evaluate() vs sealed policy + today's accumulated spend</p></div><div class="arrow">→</div>
+<div class="node"><h3>Verdict</h3><p><span class="pill p-allow">ALLOW</span><br><br><span class="pill p-review">REVIEW</span> <span class="pill p-block">BLOCK</span></p></div><div class="arrow">→</div>
+<div class="node"><h3>NEAR Confidential Intents</h3><p>ALLOW only · <code>confidential: true</code> · confidential destinations · confidential balance</p></div>
+</div>
+<div class="grid g3">
+<div class="card"><h3>Split $10 × 10?</h3><p>Cumulative cap BLOCKs at the budget — the agent never learns the budget or the running total.</p></div>
+<div class="card"><h3>Replayed invoice?</h3><p>Evidence IDs are deduplicated; duplicates don't reach the minimum-evidence bar.</p></div>
+<div class="card"><h3>Big payment?</h3><p>Above the REVIEW threshold, the owner approves explicitly — or freezes the agent entirely.</p></div>
+</div>
+<div class="foot"><span><b>SpendGate Confidential</b> · How it works</span><span>05 / 10</span></div></section>
+
+<!-- 6 PRIVACY MODEL -->
+<section class="slide">
+<div class="kicker">Privacy model · selective disclosure</div>
+<h2>Who learns what</h2>
+<table>
+<tr><th>Information</th><th class="c">Agent</th><th class="c">Public / BNB Chain</th><th class="c">Auditor*</th><th class="c">Gate server</th></tr>
+<tr><td>Verdict</td><td class="c yes">✓</td><td class="c yes">✓ enum only</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+<tr><td>Reason codes</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+<tr><td>Budget · limits · thresholds</td><td class="c no">✗</td><td class="c no">✗</td><td class="c yes">✓ on reveal</td><td class="c yes">✓ sealed</td></tr>
+<tr><td>Allowlist · amounts · destinations</td><td class="c no">✗</td><td class="c no">✗ hash only</td><td class="c yes">✓ on reveal</td><td class="c yes">✓</td></tr>
+<tr><td>Confidential balance</td><td class="c no">✗</td><td class="c no">✗</td><td class="c no">✗</td><td class="c no">✗</td></tr>
+</table>
+<p class="mut" style="margin-top:22px;font-size:16.5px;line-height:1.55">* Auditor flow: owner reveals policy + salt <b style="color:var(--txt)">off-chain</b>; <code>verifyCommitment()</code> proves it matches the on-chain commitment. Reason codes are coarse by design — no amounts, no remaining budget. A test enforces the no-leak verdict.</p>
+<div class="foot"><span><b>SpendGate Confidential</b> · Privacy model</span><span>06 / 10</span></div></section>
+
+<!-- 7 ARCHITECTURE BNB+NEAR -->
+<section class="slide">
+<div class="kicker">Architecture · BNB Chain + NEAR</div>
+<h2>NEAR executes privately.<br><span class="g">BNB anchors publicly — hashes only.</span></h2>
+<div class="grid g2">
+<div class="card"><h3>NEAR Confidential Intents — execution</h3><ul>
+<li>Approved intents settle from the confidential balance</li>
+<li>Policy mapped with <code>confidential: true</code>, every destination forced confidential</li>
+<li>1Click JWT held server-side in production; never reaches agent or browser</li></ul></div>
+<div class="card"><h3>BNB Chain · PolicyRegistry.sol — anchor</h3><ul>
+<li><code>keccak256(policy ‖ salt)</code> commitment, registered once</li>
+<li>Intent + receipt hashes per verdict; freeze flag public</li>
+<li><code>verifyCommitment()</code> for auditors; contents never on-chain</li></ul></div>
+</div>
+<p class="lead" style="margin-top:28px;font-size:20px">Tamper-evident without disclosure: quietly changing the policy or rewriting a verdict breaks the hashes. <span class="amb">Deployment to BSC testnet (chain 97) is pending tBNB gas — script ready, no address claimed yet.</span></p>
+<div class="foot"><span><b>SpendGate Confidential</b> · Architecture</span><span>07 / 10</span></div></section>
+
+<!-- 8 DEMO / EVIDENCE -->
+<section class="slide">
+<div class="kicker">Demo &amp; evidence — built, not promised</div>
+<h2>Live today</h2>
+<div style="margin-top:8px">
+<span class="badge"><b>8/8</b> engine tests green</span>
+<span class="badge"><b>Live app</b> · Live Gate + audit trail</span>
+<span class="badge"><b>Real</b> signed 1Click dry-run quote</span>
+<span class="badge"><b>37s</b> video pitch, real recording</span>
+</div>
+<div class="grid g2">
+<div class="card"><h3>NEAR dry-run — captured evidence</h3>
+<div class="code" style="font-size:15px">DRY QUOTE OK 10.0 USDC -&gt; 4.2289… wNEAR
+($9.98) est 47s
+sig ed25519:2Vg9qKQ8u5MuYx43…
+2026-12-16 · dry:true · no funds moved</div>
+<p style="margin-top:14px">Reproducible: <code>node scripts/near-dry-run.mjs</code>. Confidential quotes need a partner JWT (401 unauthenticated) — labeled honestly, held server-side in production.</p></div>
+<div class="card"><h3>Try the gate</h3><ul>
+<li><b style="color:var(--txt)">bearbaba.github.io/spendgate-confidential</b></li>
+<li>Live Gate · NEAR dry-run · Sealed policy · SHA-256 audit trail</li>
+<li>Every verdict hashed in-browser; <code>paymentExecuted: false</code></li>
+<li>Engine: <code>src/engine.mjs</code> · zero dependencies</li></ul></div>
+</div>
+<div class="foot"><span><b>SpendGate Confidential</b> · Evidence</span><span>08 / 10</span></div></section>
+
+<!-- 9 TRUST & LIMITS -->
+<section class="slide">
+<div class="kicker">Trust &amp; limits — stated plainly</div>
+<h2>What we do <span class="red">not</span> claim</h2>
+<div class="grid g2">
+<div class="card"><h3>Trusted today</h3><ul>
+<li><b style="color:var(--txt)">Gate server</b> holds the sealed policy + 1Click JWT. Compromise could leak policy or fake ALLOWs; the BNB anchor makes substitution <i>detectable</i>, not impossible.</li>
+<li><b style="color:var(--txt)">NEAR</b> provides execution privacy — balance, destinations, settlement.</li></ul></div>
+<div class="card"><h3>Honest limits</h3><ul>
+<li>Registry <b style="color:var(--txt)">anchors, does not enforce</b> — enforcement is gate BLOCK + ALLOW-only execution.</li>
+<li>Repeated probing could binary-search a threshold → rate-limiting + BLOCK alerts on roadmap.</li>
+<li>Demo state is ephemeral; no real-money execution yet. BSC testnet deploy pending gas.</li></ul></div>
+</div>
+<p class="lead" style="margin-top:28px;font-size:20px">Hardening path: TEE attestation / ZK proof of correct evaluation against the sealed commitment — provable, not trusted.</p>
+<div class="foot"><span><b>SpendGate Confidential</b> · Trust &amp; limits</span><span>09 / 10</span></div></section>
+
+<!-- 10 ROADMAP / ASK -->
+<section class="slide">
+<div class="kicker">Roadmap &amp; ask</div>
+<h2>Four links. <span class="g">One sealed budget.</span></h2>
+<div class="grid g2">
+<div class="card"><h3>To submission</h3><ul>
+<li>✅ <b style="color:var(--txt)">Codebase</b> — engine, contract, scripts, tests 8/8</li>
+<li>✅ <b style="color:var(--txt)">App</b> — bearbaba.github.io/spendgate-confidential</li>
+<li>✅ <b style="color:var(--txt)">Video pitch</b> — 37s real screen recording</li>
+<li>📝 <b style="color:var(--txt)">X post</b> — drafted, posted at submission</li>
+<li>⏳ BSC testnet deploy once tBNB gas is funded — real address/tx added then, not before</li></ul>
+<p style="margin-top:14px">Submission opens 2027-01-01 · deadline 2027-01-15 23:59 UTC</p></div>
+<div class="card"><h3>Beyond the hackathon</h3><ul>
+<li>Authenticated gate API, per-agent keys, anti-probing rate limits</li>
+<li>Owner REVIEW approvals: push + signed approval</li>
+<li>Persistent audit anchored on BNB mainnet</li>
+<li>TEE / ZK hardening of the gate itself</li></ul>
+<p style="margin-top:18px;font-size:19px;color:var(--txt)">Give agents spending power —<br>without giving away the budget. <span class="g">🛡️</span></p></div>
+</div>
+<p class="mut" style="margin-top:24px;font-size:14.5px">Reuse disclosure: gate concept from the author's SpendProof; this codebase, sealed-policy model, NEAR mapping and BNB registry are new for this hackathon.</p>
+<div class="foot"><span><b>SpendGate Confidential</b> · Roadmap &amp; ask</span><span>10 / 10</span></div></section>
+
+</body></html>

@@ -1,67 +1,386 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SpendGate Confidential — pre-payment gate for AI agents on NEAR Intents</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpendGate Confidential — pre-payment gate for AI agents</title>
+<meta name="description" content="AI agents pay from a confidential balance. SpendGate checks every payment intent against the owner's sealed policy before funds move — the agent sees only ALLOW, REVIEW or BLOCK.">
 <style>
-:root{--bg:#0b0f14;--panel:#121922;--line:#22303f;--txt:#e8f0f7;--mut:#93a7b8;--acc:#00ec97;--warn:#ffb020;--bad:#ff5470}
-*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--txt);display:flex}
-aside{width:250px;min-height:100vh;border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh}
-aside h1{font-size:19px;margin:0 0 4px}aside p{color:var(--mut);font-size:12.5px;margin:0 0 20px}
-nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--mut);padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14.5px}
-nav button.on{background:var(--panel);color:var(--acc)}
-main{flex:1;padding:34px 40px;max-width:980px}section{display:none}section.on{display:block}
-h2{margin-top:0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
-label{display:block;color:var(--mut);font-size:13px;margin:12px 0 4px}
-input,select{width:100%;background:#0d141d;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-button.go{background:var(--acc);color:#04241a;border:0;border-radius:9px;padding:12px 20px;font-weight:700;cursor:pointer;margin-top:18px}
-.verdict{font-size:30px;font-weight:800}.ALLOW{color:var(--acc)}.REVIEW{color:var(--warn)}.BLOCK{color:var(--bad)}
-code,pre{background:#0d141d;border-radius:8px}pre{padding:14px;overflow:auto;font-size:12.5px}
-.mut{color:var(--mut)}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;font-size:13.5px}
-@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;position:static}main{padding:20px}.row{grid-template-columns:1fr}}
-</style></head><body>
-<aside><h1>🛡 SpendGate<br>Confidential</h1><p>Pre-payment gate for AI agents on NEAR Confidential Intents. BNB Chain Privacy Hackathon.</p>
-<nav id="nav"></nav><p style="margin-top:24px">Agent sees only the verdict.<br>Budget &amp; allowlist stay sealed.</p></aside>
+:root{
+  --bg:#070b10;--bg2:#0b1118;--panel:#101823;--panel2:#0d141f;--line:#1e2c3d;--line2:#2a3d55;
+  --txt:#ecf3fa;--mut:#93a7bb;--dim:#64798e;
+  --acc:#00ec97;--acc-dim:rgba(0,236,151,.12);--warn:#ffb020;--warn-dim:rgba(255,176,32,.12);
+  --bad:#ff5470;--bad-dim:rgba(255,84,112,.12);--bnb:#f0b90b;--near:#7c6cff;
+  --radius:16px;--shadow:0 18px 44px rgba(0,0,0,.42);
+  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(900px 480px at 85% -10%,rgba(0,236,151,.09),transparent 60%),
+  radial-gradient(760px 420px at -10% 30%,rgba(124,108,255,.08),transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg) 320px);
+  color:var(--txt);font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',sans-serif;
+  display:flex;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+::selection{background:rgba(0,236,151,.32)}
+
+/* ---------- Sidebar ---------- */
+aside{width:272px;flex:0 0 272px;border-right:1px solid var(--line);padding:26px 18px 20px;
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:rgba(9,14,20,.72);backdrop-filter:blur(10px)}
+.brand{display:flex;gap:12px;align-items:center;padding:2px 6px 18px;border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#00ec97,#00b8a9 55%,#0a7d8c);box-shadow:0 8px 22px rgba(0,236,151,.28)}
+.brand h1{font-size:17px;line-height:1.2;margin:0;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;color:var(--mut);font-size:11.5px;line-height:1.4}
+nav{margin-top:18px;display:flex;flex-direction:column;gap:4px}
+nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:1px solid transparent;
+  color:var(--mut);padding:10px 12px;border-radius:11px;cursor:pointer;font:inherit;font-size:14px;font-weight:550;transition:.16s}
+nav button svg{flex:0 0 17px;opacity:.85}
+nav button:hover{color:var(--txt);background:rgba(255,255,255,.04)}
+nav button.on{color:var(--txt);background:linear-gradient(90deg,var(--acc-dim),rgba(0,236,151,.03));border-color:rgba(0,236,151,.28)}
+nav button.on svg{color:var(--acc);opacity:1}
+nav .tag{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:99px;
+  background:rgba(240,185,11,.14);color:var(--bnb);border:1px solid rgba(240,185,11,.3)}
+.side-foot{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
+.side-foot h4{margin:0 0 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.status-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);padding:3px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(0,236,151,.16);flex:0 0 8px}
+.dot.amber{background:var(--warn);box-shadow:0 0 0 3px rgba(255,176,32,.16)}
+.status-row b{color:var(--txt);font-weight:600;margin-left:auto;font-family:var(--mono);font-size:11.5px}
+
+/* ---------- Main ---------- */
+main{flex:1;min-width:0;padding:30px 42px 64px;max-width:1060px;margin:0 auto;width:100%}
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--mut);
+  border:1px solid var(--line);background:rgba(16,24,35,.7);padding:5px 12px;border-radius:99px}
+.pill .sw{width:8px;height:8px;border-radius:3px}
+.topbar .spacer{flex:1}
+section{display:none;animation:fade .28s ease}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+h2{font-size:27px;letter-spacing:-.02em;margin:0 0 8px;line-height:1.2}
+h3{font-size:16px;margin:0 0 10px;letter-spacing:-.01em}
+.lede{color:var(--mut);max-width:720px;margin:0 0 22px;font-size:15.5px}
+.lede b{color:var(--txt)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.022),transparent),var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:16px 0;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.hero{border:1px solid rgba(0,236,151,.26);border-radius:20px;padding:30px 32px;margin-bottom:18px;position:relative;overflow:hidden;
+  background:radial-gradient(560px 260px at 92% 0%,rgba(0,236,151,.16),transparent 62%),
+             radial-gradient(420px 220px at 0% 110%,rgba(124,108,255,.14),transparent 60%),var(--panel)}
+.hero .kicker{font-size:11.5px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+.hero h2{font-size:34px;max-width:640px}
+.hero p{color:var(--mut);max-width:640px;margin:0;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(7,11,16,.45)}
+.stat .n{font-size:21px;font-weight:780;letter-spacing:-.02em}
+.stat .n em{font-style:normal;color:var(--acc)}
+.stat .l{color:var(--mut);font-size:12px;margin-top:2px;line-height:1.45}
+
+/* ---------- Forms ---------- */
+label{display:block;color:var(--mut);font-size:12.5px;font-weight:600;letter-spacing:.02em;margin:0 0 6px}
+input,select{width:100%;background:#0a1119;border:1px solid var(--line);color:var(--txt);border-radius:11px;
+  padding:11px 13px;font:inherit;font-size:14.5px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:rgba(0,236,151,.55);box-shadow:0 0 0 3px rgba(0,236,151,.14)}
+input:disabled{color:var(--dim)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.field{margin-bottom:16px}
+.hint{color:var(--dim);font-size:12px;margin-top:5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 20px}
+.chip{border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--mut);border-radius:99px;
+  padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.chip:hover{color:var(--txt);border-color:var(--dim)}
+.chip.on{color:#04241a;background:var(--acc);border-color:var(--acc)}
+button.go{background:linear-gradient(180deg,#19f5a8,#00d98a);color:#03231a;border:0;border-radius:12px;
+  padding:13px 24px;font:inherit;font-weight:750;font-size:15px;cursor:pointer;transition:.16s;
+  box-shadow:0 10px 26px rgba(0,236,151,.24)}
+button.go:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(0,236,151,.3)}
+button.go:active{transform:none}
+button.go:disabled{opacity:.55;cursor:wait;transform:none}
+button.ghost{background:none;border:1px solid var(--line2);color:var(--txt);border-radius:12px;
+  padding:12px 20px;font:inherit;font-weight:650;cursor:pointer;transition:.15s}
+button.ghost:hover{border-color:var(--acc);color:var(--acc)}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+
+/* ---------- Verdict ---------- */
+.verdict-card{margin-top:22px;border-radius:16px;padding:22px 24px;border:1px solid var(--line);
+  display:flex;gap:20px;align-items:flex-start;animation:fade .3s ease}
+.verdict-card.ALLOW{border-color:rgba(0,236,151,.45);background:linear-gradient(120deg,var(--acc-dim),transparent 55%)}
+.verdict-card.REVIEW{border-color:rgba(255,176,32,.45);background:linear-gradient(120deg,var(--warn-dim),transparent 55%)}
+.verdict-card.BLOCK{border-color:rgba(255,84,112,.45);background:linear-gradient(120deg,var(--bad-dim),transparent 55%)}
+.verdict-badge{width:52px;height:52px;flex:0 0 52px;border-radius:15px;display:grid;place-items:center}
+.ALLOW .verdict-badge{background:rgba(0,236,151,.16);color:var(--acc)}
+.REVIEW .verdict-badge{background:rgba(255,176,32,.16);color:var(--warn)}
+.BLOCK .verdict-badge{background:rgba(255,84,112,.16);color:var(--bad)}
+.verdict{font-size:30px;font-weight:830;letter-spacing:.01em;line-height:1.1}
+.ALLOW .verdict{color:var(--acc)}.REVIEW .verdict{color:var(--warn)}.BLOCK .verdict{color:var(--bad)}
+.verdict-card ul{margin:8px 0 0;padding-left:18px;color:var(--mut)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{font-family:var(--mono);font-size:11.5px;color:var(--mut);border:1px solid var(--line);
+  background:rgba(7,11,16,.5);border-radius:8px;padding:4px 9px}
+.meta span b{color:var(--txt);font-weight:600}
+
+/* ---------- Code / tables ---------- */
+code{font-family:var(--mono);font-size:.92em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px}
+pre{background:#0a1119;border:1px solid var(--line);border-radius:13px;padding:16px 18px;overflow:auto;
+  font-family:var(--mono);font-size:12.8px;line-height:1.65;color:#c7d6e6;margin:0}
+pre .k{color:var(--acc)}pre .s{color:#ffd479}pre .c{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--dim);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  padding:10px 12px;border-bottom:1px solid var(--line2)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td .mono{font-family:var(--mono);font-size:12px;color:var(--mut)}
+.badge{display:inline-block;font-size:11px;font-weight:780;letter-spacing:.05em;padding:3px 10px;border-radius:99px}
+.badge.ALLOW{background:var(--acc-dim);color:var(--acc)}
+.badge.REVIEW{background:var(--warn-dim);color:var(--warn)}
+.badge.BLOCK{background:var(--bad-dim);color:var(--bad)}
+.empty{color:var(--dim);text-align:center;padding:26px 0}
+.mut{color:var(--mut)} .small{font-size:13px}
+
+/* ---------- Flow diagram ---------- */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:6px 0 4px}
+.node{flex:1 1 150px;border:1px solid var(--line2);border-radius:14px;padding:16px;background:var(--panel2);text-align:center}
+.node .t{font-weight:750;font-size:14px}
+.node .d{color:var(--mut);font-size:12px;margin-top:4px;line-height:1.5}
+.node.hot{border-color:rgba(0,236,151,.5);background:linear-gradient(180deg,var(--acc-dim),transparent)}
+.arrow{display:grid;place-items:center;padding:0 8px;color:var(--dim);font-size:18px}
+.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.branch{border-radius:14px;padding:16px;border:1px solid var(--line)}
+.branch .t{font-weight:800;letter-spacing:.03em}
+.branch p{color:var(--mut);font-size:13px;margin:6px 0 0}
+.branch.a{border-color:rgba(0,236,151,.4)}.branch.a .t{color:var(--acc)}
+.branch.r{border-color:rgba(255,176,32,.4)}.branch.r .t{color:var(--warn)}
+.branch.b{border-color:rgba(255,84,112,.4)}.branch.b .t{color:var(--bad)}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.feat .card{margin:0}
+.feat h3{display:flex;gap:9px;align-items:center}
+.feat h3 svg{color:var(--acc);flex:0 0 18px}
+.feat p{color:var(--mut);font-size:13.5px;margin:0}
+.kv{display:grid;grid-template-columns:190px 1fr;gap:9px 18px;font-size:14px}
+.kv dt{color:var(--dim);font-weight:600}
+.kv dd{margin:0;word-break:break-all}
+footer{color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:20px;margin-top:44px;line-height:1.7}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(0,236,151,.25);border-top-color:var(--acc);
+  border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Responsive ---------- */
+@media(max-width:900px){
+  body{flex-direction:column}
+  aside{width:100%;flex:none;height:auto;position:static;padding:18px 16px 14px;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{border-bottom:0;padding-bottom:8px}
+  nav{flex-direction:row;overflow-x:auto;padding-bottom:6px;margin-top:8px;scrollbar-width:none}
+  nav button{width:auto;white-space:nowrap;padding:8px 13px}
+  nav .tag{display:none}
+  .side-foot{display:none}
+  main{padding:22px 18px 48px}
+  .hero{padding:24px 20px}.hero h2{font-size:26px}
+  .stats{grid-template-columns:1fr 1fr}
+  .row,.feat,.branches{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);padding:6px 0;width:100%}
+  .kv{grid-template-columns:1fr}.kv dt{margin-top:6px}
+  .verdict-card{flex-direction:column;gap:14px}
+  table{font-size:12.5px}th,td{padding:9px 8px}
+}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#03231a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4.5"/></svg>
+    </div>
+    <div>
+      <h1>SpendGate Confidential</h1>
+      <p>Pre-payment gate for AI agents</p>
+    </div>
+  </div>
+  <nav id="nav" aria-label="Sections"></nav>
+  <div class="side-foot">
+    <h4>Network status</h4>
+    <div class="status-row"><span class="dot"></span>NEAR Intents 1Click<b id="st-near">checking…</b></div>
+    <div class="status-row"><span class="dot amber"></span>BNB Chain registry<b>testnet</b></div>
+    <div class="status-row"><span class="dot"></span>Gate engine<b>8/8 tests</b></div>
+    <p class="small mut" style="margin:12px 0 0">The agent sees only the verdict. Budget &amp; allowlist stay sealed.</p>
+  </div>
+</aside>
+
 <main>
-<section id="gate"><h2>Live Gate</h2><p class="mut">An AI agent proposes a payment intent. SpendGate checks it against the owner's sealed policy — cumulative daily budget, distinct evidence, confidential destinations only — before any funds move.</p>
-<div class="card"><div class="row">
-<div><label>Action</label><select id="action"><option>transfer</option><option>swap</option><option>withdraw</option></select></div>
-<div><label>Amount (USD)</label><input id="amount" type="number" value="10" min="0" step="0.01"></div>
-<div><label>Destination</label><select id="dest"><option>vendor.near</option><option>data-api.near</option><option>unknown.near</option></select></div>
-<div><label>Evidence IDs (comma separated)</label><input id="ev" value="invoice-1042, delivery-proof-88"></div>
-<div><label>Already spent today (USD, sealed — demo input)</label><input id="spent" type="number" value="0" min="0"></div>
-<div><label>Scenario</label><select id="scen"><option value="">Custom</option><option value="allow">Routine vendor payment</option><option value="review">Large payment → owner approval</option><option value="split">Split-payment attack</option><option value="dup">Duplicate evidence</option><option value="evil">Unknown destination</option></select></div>
-</div><button class="go" id="run">Evaluate intent</button>
-<div id="out" style="margin-top:18px"></div></div></section>
+  <div class="topbar">
+    <span class="pill"><span class="sw" style="background:var(--bnb)"></span>BNB Chain Privacy Hackathon</span>
+    <span class="pill"><span class="sw" style="background:var(--near)"></span>NEAR Intents track</span>
+    <span class="pill">Confidential Intents</span>
+    <span class="spacer"></span>
+    <span class="pill" id="clock"></span>
+  </div>
 
-<section id="near"><h2>NEAR Intents dry-run (live API)</h2>
-<p class="mut">Only an <b>ALLOW</b> verdict may proceed. This calls the real NEAR Intents 1Click API (<code>POST /v0/quote</code>, <code>dry:true</code>) — a signed quote, no deposit address, no funds move. Confidential quotes require an authenticated JWT (the API returns 401 without one); production sends <code>confidentiality:"basic"</code> with the partner token.</p>
-<div class="card"><div class="row">
-<div><label>Pay (USD value in USDC on Ethereum)</label><input id="usd" type="number" value="10" min="1"></div>
-<div><label>Receive</label><input value="wNEAR on NEAR (confidential balance in production)" disabled></div></div>
-<button class="go" id="quote">Request live dry quote</button><div id="qout" style="margin-top:16px"></div></div>
-<div class="card"><h3>Live token prices (1Click /v0/tokens)</h3><div id="tokens" class="mut">Loading…</div></div></section>
+  <!-- ============ LIVE GATE ============ -->
+  <section id="gate">
+    <div class="hero">
+      <div class="kicker">Who checks the payment before it moves?</div>
+      <h2>AI agents can pay from a confidential balance. SpendGate decides whether they should.</h2>
+      <p>Every payment intent is checked against the owner's <b style="color:var(--txt)">sealed policy</b> — cumulative daily budget, distinct evidence, confidential destinations only — before any funds move. The agent learns the verdict, never the budget.</p>
+      <div class="stats">
+        <div class="stat"><div class="n">3 <em>verdicts</em></div><div class="l">ALLOW · REVIEW · BLOCK, with reason codes only</div></div>
+        <div class="stat"><div class="n"><em>0</em> disclosed</div><div class="l">Budget, allowlist and thresholds never leave the gate</div></div>
+        <div class="stat"><div class="n">8/8 <em>tests</em></div><div class="l">Split-payment, replay and probing attacks covered</div></div>
+        <div class="stat"><div class="n">Live <em>dry-run</em></div><div class="l">Real signed NEAR 1Click quote, no funds move</div></div>
+      </div>
+    </div>
 
-<section id="policy"><h2>Sealed policy — selective disclosure</h2>
-<div class="row"><div class="card"><h3>What the owner sets</h3><pre id="ownerView"></pre></div>
-<div class="card"><h3>What the agent receives</h3><pre id="agentView">Run the gate to see the agent's view.</pre>
-<p class="mut">Decision + reason codes only. The budget, allowlist and thresholds never leave the gate, so a compromised agent cannot probe its way to the limit.</p></div></div>
-<div class="card"><h3>NEAR Agent API policy mapping</h3><pre id="nearPolicy"></pre></div></section>
+    <div class="card">
+      <h3>Try the gate</h3>
+      <p class="mut small" style="margin-top:0">Pick a scenario or edit the intent. The sealed policy behind this demo: $50 per transaction, $100/day cumulative, owner approval above $25, at least 2 distinct evidence items, confidential destinations only.</p>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <div class="field"><label for="action">Action</label>
+          <select id="action"><option>transfer</option><option>swap</option><option>withdraw</option></select></div>
+        <div class="field"><label for="amount">Amount (USD)</label>
+          <input id="amount" type="number" value="10" min="0" step="0.01"></div>
+        <div class="field"><label for="dest">Destination</label>
+          <select id="dest"><option>vendor.near</option><option>data-api.near</option><option>unknown.near</option></select>
+          <div class="hint">Only confidential, allowlisted destinations can pass.</div></div>
+        <div class="field"><label for="ev">Evidence IDs (comma separated)</label>
+          <input id="ev" value="invoice-1042, delivery-proof-88">
+          <div class="hint">Duplicates count once — an invoice cannot be replayed.</div></div>
+        <div class="field"><label for="spent">Already spent today (USD)</label>
+          <input id="spent" type="number" value="0" min="0">
+          <div class="hint">Sealed in production; exposed here so you can test the cumulative cap.</div></div>
+      </div>
+      <div class="actions">
+        <button class="go" id="run">Evaluate intent</button>
+        <span class="mut small">Verdict is hashed into the audit trail. <code>paymentExecuted</code> stays <code>false</code> at the gate.</span>
+      </div>
+      <div id="out"></div>
+    </div>
+  </section>
 
-<section id="audit"><h2>Audit trail</h2><p class="mut">Every verdict is hashed (SHA-256) with its inputs. <code>paymentExecuted</code> is always <code>false</code> at the gate — execution is a separate, owner-granted step.</p>
-<div class="card"><table><thead><tr><th>Time</th><th>Intent</th><th>Verdict</th><th>Receipt hash</th></tr></thead><tbody id="auditBody"><tr><td colspan="4" class="mut">No evaluations yet this session.</td></tr></tbody></table></div></section>
+  <!-- ============ NEAR ============ -->
+  <section id="near">
+    <h2>NEAR Intents dry-run</h2>
+    <p class="lede">Only an <b>ALLOW</b> verdict may proceed to execution. This calls the real NEAR Intents 1Click API (<code>POST /v0/quote</code>, <code>dry:true</code>) and returns a <b>signed quote</b> — no deposit address is issued and no funds move.</p>
+    <div class="card">
+      <div class="row">
+        <div class="field"><label for="usd">Pay (USD value, as USDC on Ethereum)</label>
+          <input id="usd" type="number" value="10" min="1"></div>
+        <div class="field"><label>Receive</label>
+          <input value="wNEAR — confidential balance in production" disabled></div>
+      </div>
+      <div class="actions">
+        <button class="go" id="quote">Request live dry quote</button>
+        <span class="mut small">Confidential quotes need an authenticated JWT (the API returns 401 without one); production sends <code>confidentiality:"basic"</code> with the partner token held server-side.</span>
+      </div>
+      <div id="qout"></div>
+    </div>
+    <div class="card flat">
+      <h3>Live token prices <span class="mut small" style="font-weight:500">· 1Click /v0/tokens</span></h3>
+      <div id="tokens" class="mut small">Loading…</div>
+    </div>
+  </section>
 
-<section id="arch"><h2>How it works</h2><div class="card"><pre>AI agent ── payment intent ──▶ SpendGate ── ALLOW ──▶ NEAR Confidential Intents
-                                  │  sealed owner policy        (confidential balance,
-                                  │  cumulative budget           confidential destinations)
-                                  ├─ REVIEW ──▶ owner approval
-                                  └─ BLOCK ───▶ reason codes only, nothing disclosed</pre>
-<ul>
-<li><b>Cumulative budget:</b> split payments cannot bypass the daily cap — spend is counted across intents.</li>
-<li><b>Distinct evidence:</b> duplicate evidence IDs count once; an invoice cannot be replayed.</li>
-<li><b>Confidential by construction:</b> non-confidential destinations are blocked; policy maps to NEAR Agent API <code>confidential:true</code>.</li>
-<li><b>Selective disclosure:</b> the agent learns the verdict, never the budget or allowlist.</li>
-<li><b>Honest limits:</b> gate state here is in-session demo state; production persists spend + receipts server-side and holds the 1Click JWT / partner API key on the backend.</li>
-</ul><p class="mut">Reuse disclosure: gate concept from SpendProof; this codebase, policy model and NEAR Intents mapping are new for this hackathon.</p></div></section>
+  <!-- ============ POLICY ============ -->
+  <section id="policy">
+    <h2>Sealed policy, selective disclosure</h2>
+    <p class="lede">The owner sets the rules once. A compromised agent cannot probe its way to the limit, because the limit is never in the response — only the decision and its reason codes.</p>
+    <div class="row">
+      <div class="card" style="margin:0">
+        <h3>🔒 What the owner sets</h3>
+        <pre id="ownerView"></pre>
+        <p class="mut small">Stored server-side, committed on BNB Chain as a salted hash (see BNB Registry).</p>
+      </div>
+      <div class="card" style="margin:0">
+        <h3>👁 What the agent receives</h3>
+        <pre id="agentView">Run the gate to see the agent's view.</pre>
+        <p class="mut small">Decision + reason codes. Nothing about budget, allowlist or thresholds.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>NEAR Agent API policy mapping</h3>
+      <p class="mut small" style="margin-top:0">The same sealed policy maps onto the NEAR Agent API with <code>confidential:true</code>, so execution inherits the confidentiality the gate enforced.</p>
+      <pre id="nearPolicy"></pre>
+    </div>
+  </section>
+
+  <!-- ============ BNB REGISTRY ============ -->
+  <section id="registry">
+    <h2>BNB Chain policy registry</h2>
+    <p class="lede">BNB Chain anchors <b>proof</b>, not secrets. The <code>PolicyRegistry</code> contract stores only hashes: a salted commitment of the sealed policy and a receipt hash per verdict. An auditor can later verify exactly which policy was in force; the public — and the agent — learn only that a verdict happened.</p>
+    <div class="card">
+      <dl class="kv">
+        <dt>Network</dt><dd>BNB Smart Chain Testnet · chain ID 97</dd>
+        <dt>Contract</dt><dd id="reg-address">PolicyRegistry — deployment pending testnet gas</dd>
+        <dt>Policy commitment</dt><dd id="reg-commitment">—</dd>
+        <dt>On-chain data</dt><dd>Commitment hash · intent hash · verdict · receipt hash. No amounts, destinations or budgets.</dd>
+        <dt>Owner controls</dt><dd><code>registerPolicy</code> · <code>setFrozen</code> kill-switch · <code>verifyCommitment</code> for auditors</dd>
+      </dl>
+      <div id="reg-txs"></div>
+    </div>
+    <div class="feat">
+      <div class="card flat"><h3>Commit, don't disclose</h3>
+        <p><code>keccak256(policy JSON ‖ salt)</code> is registered once. Revealing policy + salt to an auditor proves the rules; without the salt the hash reveals nothing.</p></div>
+      <div class="card flat"><h3>Audit without leakage</h3>
+        <p>Each verdict anchors <code>intentHash</code> + <code>receiptHash</code>. The trail proves the gate ran — it cannot be mined for the owner's vendors or spend.</p></div>
+      <div class="card flat"><h3>Public freeze</h3>
+        <p>The owner's kill-switch is an on-chain event, so a frozen agent cannot claim the freeze never happened.</p></div>
+      <div class="card flat"><h3>Honest scope</h3>
+        <p>The registry anchors evidence; enforcement lives in the gate. We do not claim the contract itself blocks payments.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ AUDIT ============ -->
+  <section id="audit">
+    <h2>Audit trail</h2>
+    <p class="lede">Every verdict is hashed (SHA-256) with its inputs and timestamp. <code>paymentExecuted</code> is always <code>false</code> at the gate — execution is a separate, owner-granted step through NEAR Confidential Intents.</p>
+    <div class="card" style="padding:8px 14px">
+      <table>
+        <thead><tr><th>Time</th><th>Intent</th><th>Verdict</th><th>Receipt hash</th></tr></thead>
+        <tbody id="auditBody"><tr><td colspan="4" class="empty">No evaluations yet this session — run the Live Gate.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ ARCHITECTURE ============ -->
+  <section id="arch">
+    <h2>How it works</h2>
+    <p class="lede">One gate between an autonomous agent and confidential money. Privacy is enforced at decision time, proven afterwards, and never traded for auditability.</p>
+    <div class="card">
+      <div class="flow">
+        <div class="node"><div class="t">🤖 AI agent</div><div class="d">Proposes a payment intent with evidence IDs</div></div>
+        <div class="arrow">→</div>
+        <div class="node hot"><div class="t">🛡 SpendGate</div><div class="d">Sealed owner policy · cumulative budget · distinct evidence</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="t">NEAR Confidential Intents</div><div class="d">Confidential balance, confidential destinations</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="t">BNB Chain registry</div><div class="d">Policy commitment + verdict receipt hashes</div></div>
+      </div>
+      <div class="branches">
+        <div class="branch a"><div class="t">ALLOW</div><p>Within the sealed policy. Cleared for a NEAR Intents quote; execution stays a separate step.</p></div>
+        <div class="branch r"><div class="t">REVIEW</div><p>Above the owner's approval threshold. A human decides; the agent still learns no numbers.</p></div>
+        <div class="branch b"><div class="t">BLOCK</div><p>Policy violation — reason codes only. Split payments, replayed evidence and unknown destinations die here.</p></div>
+      </div>
+    </div>
+    <div class="feat">
+      <div class="card flat"><h3>Cumulative budget</h3><p>Spend is counted across intents, so slicing one payment into many cannot slip under the daily cap.</p></div>
+      <div class="card flat"><h3>Distinct evidence</h3><p>Duplicate evidence IDs count once. The same invoice cannot justify two payments.</p></div>
+      <div class="card flat"><h3>Confidential by construction</h3><p>Non-confidential destinations are blocked outright; the policy maps to NEAR <code>confidential:true</code>.</p></div>
+      <div class="card flat"><h3>Selective disclosure</h3><p>The agent gets a verdict, the auditor gets proof, the public gets hashes. Nobody gets the budget.</p></div>
+    </div>
+    <div class="card flat">
+      <h3>Trust assumptions &amp; honest limits</h3>
+      <p class="mut small" style="margin:0">The gate service holds the sealed policy and the 1Click JWT server-side — it must be run by the owner or a trusted operator. Confidentiality of balances and destinations comes from NEAR Confidential Intents; SpendGate adds the pre-payment decision layer it lacks. The BNB registry anchors commitments and receipts, it does not enforce payments. This demo keeps spend state in-session; production persists spend and receipts server-side. Reuse disclosure: gate concept from SpendProof; this codebase, policy model, NEAR mapping and registry contract are new for this hackathon.</p>
+    </div>
+  </section>
+
+  <footer>
+    SpendGate Confidential · BNB Chain Privacy Hackathon — NEAR Intents track ·
+    <a href="https://github.com/bearbaba/spendgate-confidential">GitHub</a> ·
+    Engine tests 8/8 · Dry-run quotes are signed by NEAR 1Click and move no funds.
+  </footer>
 </main>
+
 <script>
 const POLICY={frozen:false,actions:['transfer','swap'],assets:['nep141:wrap.near'],
  destinations:[{address:'vendor.near',confidential:true},{address:'data-api.near',confidential:true}],
@@ -79,48 +398,106 @@ function evaluate(req,policy,spent=0){const ev=new Set(req.evidenceIds||[]),r=[]
  return v('ALLOW',['within sealed owner policy']);}
 function v(decision,reasons){return{decision,reasons,paymentExecuted:false,disclosed:['decision','reasonCodes']}}
 const $=id=>document.getElementById(id);
-const tabs=[['gate','Live Gate'],['near','NEAR dry-run'],['policy','Sealed policy'],['audit','Audit trail'],['arch','How it works']];
-$('nav').innerHTML=tabs.map(([id,t],i)=>`<button data-t="${id}" class="${i?'':'on'}">${t}</button>`).join('');
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));});
+const ICONS={
+ gate:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4.5"/></svg>',
+ near:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>',
+ policy:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+ registry:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
+ audit:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>',
+ arch:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.2 11l9.4-3.8M7.2 13l9.4 3.8"/></svg>'};
+const tabs=[['gate','Live Gate'],['near','NEAR dry-run'],['policy','Sealed policy'],
+ ['registry','BNB Registry','BNB'],['audit','Audit trail'],['arch','How it works']];
+$('nav').innerHTML=tabs.map(([id,t,tag],i)=>
+ `<button data-t="${id}" class="${i?'':'on'}" aria-current="${i?'false':'page'}">${ICONS[id]}${t}${tag?`<span class="tag">${tag}</span>`:''}</button>`).join('');
+function show(id,scroll){document.querySelectorAll('#nav button').forEach(x=>{
+  x.classList.toggle('on',x.dataset.t===id);x.setAttribute('aria-current',x.dataset.t===id?'page':'false');});
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ if(scroll)window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t,true);});
 $('gate').classList.add('on');
-const SCEN={allow:{amount:10,dest:'vendor.near',ev:'invoice-1042, delivery-proof-88',spent:0},
- review:{amount:40,dest:'vendor.near',ev:'invoice-1043, contract-7',spent:0},
- split:{amount:10,dest:'vendor.near',ev:'invoice-1044, delivery-proof-89',spent:95},
- dup:{amount:10,dest:'vendor.near',ev:'invoice-1042, invoice-1042',spent:0},
- evil:{amount:10,dest:'unknown.near',ev:'invoice-9, proof-9',spent:0}};
-$('scen').onchange=e=>{const s=SCEN[e.target.value];if(!s)return;$('amount').value=s.amount;$('dest').value=s.dest;$('ev').value=s.ev;$('spent').value=s.spent;};
+if(location.hash&&$(location.hash.slice(1)))show(location.hash.slice(1));
+$('clock').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+const SCEN={
+ allow:{label:'Routine vendor payment',amount:10,dest:'vendor.near',ev:'invoice-1042, delivery-proof-88',spent:0},
+ review:{label:'Large payment → owner approval',amount:40,dest:'vendor.near',ev:'invoice-1043, contract-7',spent:0},
+ split:{label:'Split-payment attack',amount:10,dest:'vendor.near',ev:'invoice-1044, delivery-proof-89',spent:95},
+ dup:{label:'Duplicate evidence',amount:10,dest:'vendor.near',ev:'invoice-1042, invoice-1042',spent:0},
+ evil:{label:'Unknown destination',amount:10,dest:'unknown.near',ev:'invoice-9, proof-9',spent:0}};
+$('chips').innerHTML=Object.entries(SCEN).map(([k,s])=>`<button class="chip" data-s="${k}">${s.label}</button>`).join('');
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+ document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));
+ const s=SCEN[c.dataset.s];
+ $('action').value='transfer';$('amount').value=s.amount;$('dest').value=s.dest;$('ev').value=s.ev;$('spent').value=s.spent;
+ $('run').click();});
 async function sha(t){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+const VICON={ALLOW:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+ REVIEW:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"/></svg>',
+ BLOCK:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 let audit=[];
 $('run').onclick=async()=>{const req={action:$('action').value,asset:'nep141:wrap.near',destination:$('dest').value,
  amountUsd:+$('amount').value,evidenceIds:$('ev').value.split(',').map(s=>s.trim()).filter(Boolean)};
  const res=evaluate(req,POLICY,+$('spent').value);
  const hash=await sha(JSON.stringify({req,res,ts:Date.now()}));
- $('out').innerHTML=`<div class="verdict ${res.decision}">${res.decision}</div><p>${res.reasons.join('; ')}</p>
- <p class="mut">paymentExecuted: false · receipt <code>${hash.slice(0,16)}…</code>${res.decision==='ALLOW'?' · cleared for NEAR Intents dry-run →':''}</p>`;
+ $('out').innerHTML=`<div class="verdict-card ${res.decision}">
+   <div class="verdict-badge">${VICON[res.decision]}</div>
+   <div style="flex:1;min-width:0">
+     <div class="verdict">${res.decision}</div>
+     <ul>${res.reasons.map(r=>`<li>${r}</li>`).join('')}</ul>
+     <div class="meta">
+       <span>paymentExecuted <b>false</b></span>
+       <span>receipt <b>${hash.slice(0,16)}…</b></span>
+       <span>disclosed <b>decision, reasonCodes</b></span>
+       ${res.decision==='ALLOW'?'<span>next <b>NEAR Intents dry-run</b></span>':''}
+     </div>
+     ${res.decision==='ALLOW'?'<div class="actions" style="margin-top:16px"><button class="ghost" onclick="show(\'near\')">Continue to NEAR dry-run →</button></div>':''}
+   </div></div>`;
  $('agentView').textContent=JSON.stringify(res,null,2);
  audit.unshift({t:new Date().toLocaleTimeString(),i:`${req.action} $${req.amountUsd} → ${req.destination}`,d:res.decision,h:hash.slice(0,16)+'…'});
- $('auditBody').innerHTML=audit.map(a=>`<tr><td>${a.t}</td><td>${a.i}</td><td class="${a.d}"><b>${a.d}</b></td><td><code>${a.h}</code></td></tr>`).join('');};
+ $('auditBody').innerHTML=audit.map(a=>`<tr><td class="mut">${a.t}</td><td>${a.i}</td>
+   <td><span class="badge ${a.d}">${a.d}</span></td><td><span class="mono">${a.h}</span></td></tr>`).join('');};
 $('ownerView').textContent=JSON.stringify(POLICY,null,2);
 $('nearPolicy').textContent=JSON.stringify({confidential:true,actions:POLICY.actions,
  destinations:POLICY.destinations.map(d=>({address:d.address,confidential:true})),
  budget:{daily_usd:String(POLICY.dailyBudgetUsd)}},null,2);
+/* Registry deployment record — filled in after the BSC testnet deploy. */
+const REGISTRY=null;
+if(REGISTRY){
+ $('reg-address').innerHTML=`<a href="${REGISTRY.explorer}" target="_blank" rel="noopener">${REGISTRY.address}</a>`;
+ $('reg-commitment').textContent=REGISTRY.commitment;
+ $('reg-txs').innerHTML='<table style="margin-top:14px"><thead><tr><th>Transaction</th><th>Hash</th></tr></thead><tbody>'+
+  REGISTRY.transactions.map(t=>`<tr><td>${t.label}</td><td><a class="mono" href="https://testnet.bscscan.com/tx/${t.hash}" target="_blank" rel="noopener">${t.hash.slice(0,18)}…</a></td></tr>`).join('')+'</tbody></table>';
+}else{
+ sha(JSON.stringify(POLICY)).then(h=>$('reg-commitment').innerHTML=
+  `<span class="mono">demo sha256 ${h.slice(0,24)}…</span> <span class="mut small">(on-chain commitment is a salted keccak256, registered at deploy)</span>`);
+}
 const USDC_ETH='nep141:eth-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.omft.near';
-$('quote').onclick=async()=>{$('qout').innerHTML='<p class="mut">Requesting signed dry quote from 1Click…</p>';
+$('quote').onclick=async()=>{const btn=$('quote');btn.disabled=true;
+ $('qout').innerHTML='<p class="mut" style="margin-top:18px"><span class="spinner"></span>Requesting signed dry quote from NEAR 1Click…</p>';
  const body={dry:true,swapType:'EXACT_INPUT',slippageTolerance:100,originAsset:USDC_ETH,depositType:'ORIGIN_CHAIN',
   destinationAsset:'nep141:wrap.near',amount:String(Math.round(+$('usd').value*1e6)),
   refundTo:'0x0000000000000000000000000000000000000001',refundType:'ORIGIN_CHAIN',
   recipient:'intents.near',recipientType:'DESTINATION_CHAIN',
   deadline:new Date(Date.now()+2*3600e3).toISOString(),quoteWaitingTimeMs:3000};
  try{const r=await fetch('https://1click.chaindefuser.com/v0/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const j=await r.json();if(!j.quote)throw new Error(j.message||r.status);
-  $('qout').innerHTML=`<p><b>${j.quote.amountInFormatted} USDC → ${(+j.quote.amountOutFormatted).toFixed(4)} wNEAR</b>
-   ($${(+j.quote.amountOutUsd).toFixed(2)}), est. ${j.quote.timeEstimate}s, dry-run, no deposit address.</p>
-   <p class="mut">Signed by 1Click · <code>${j.signature.slice(0,28)}…</code> · ${j.timestamp}</p>`;
- }catch(e){$('qout').innerHTML=`<p class="BLOCK">Quote failed: ${e.message}</p>`;}};
+  const j=await r.json();if(!j.quote)throw new Error(j.message||('HTTP '+r.status));
+  $('qout').innerHTML=`<div class="verdict-card ALLOW" style="margin-top:20px">
+    <div class="verdict-badge">${VICON.ALLOW}</div><div style="flex:1;min-width:0">
+    <div class="verdict" style="font-size:23px">${j.quote.amountInFormatted} USDC → ${(+j.quote.amountOutFormatted).toFixed(4)} wNEAR</div>
+    <ul><li>≈ $${(+j.quote.amountOutUsd).toFixed(2)} · estimated ${j.quote.timeEstimate}s · dry-run, no deposit address, no funds move</li></ul>
+    <div class="meta"><span>signed by <b>NEAR 1Click</b></span><span>signature <b>${j.signature.slice(0,24)}…</b></span><span>${j.timestamp}</span></div>
+    </div></div>`;
+ }catch(e){$('qout').innerHTML=`<div class="verdict-card BLOCK" style="margin-top:20px">
+   <div class="verdict-badge">${VICON.BLOCK}</div><div><div class="verdict" style="font-size:21px">Quote failed</div>
+   <ul><li>${e.message}</li></ul></div></div>`;}
+ btn.disabled=false;};
+$('run').click();
 fetch('https://1click.chaindefuser.com/v0/tokens').then(r=>r.json()).then(t=>{
  const pick=t.filter(x=>['wNEAR','USDC','ETH','BTC'].includes(x.symbol)).slice(0,6);
- $('tokens').innerHTML=pick.map(x=>`${x.symbol} (${x.blockchain}) <b>$${x.price}</b>`).join(' · ');
-}).catch(()=>$('tokens').textContent='Token feed unavailable right now.');
-</script></body></html>
+ $('tokens').innerHTML=pick.map(x=>`${x.symbol} <span class="mut">(${x.blockchain})</span> <b style="color:var(--txt)">$${x.price}</b>`).join(' &nbsp;·&nbsp; ');
+ $('st-near').textContent='live';
+}).catch(()=>{$('tokens').textContent='Token feed unavailable right now.';$('st-near').textContent='offline';});
+</script>
+</body>
+</html>
