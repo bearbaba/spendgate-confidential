@@ -311,7 +311,7 @@ footer{color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);paddin
     <div class="card">
       <dl class="kv">
         <dt>Network</dt><dd>BNB Smart Chain Testnet · chain ID 97</dd>
-        <dt>Contract</dt><dd id="reg-address">PolicyRegistry — deployment pending testnet gas</dd>
+        <dt>Contract</dt><dd id="reg-address"><a href="https://testnet.bscscan.com/address/0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c" target="_blank" rel="noopener">0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c</a></dd>
         <dt>Policy commitment</dt><dd id="reg-commitment">—</dd>
         <dt>On-chain data</dt><dd>Commitment hash · intent hash · verdict · receipt hash. No amounts, destinations or budgets.</dd>
         <dt>Owner controls</dt><dd><code>registerPolicy</code> · <code>setFrozen</code> kill-switch · <code>verifyCommitment</code> for auditors</dd>
@@ -462,7 +462,7 @@ $('nearPolicy').textContent=JSON.stringify({confidential:true,actions:POLICY.act
  destinations:POLICY.destinations.map(d=>({address:d.address,confidential:true})),
  budget:{daily_usd:String(POLICY.dailyBudgetUsd)}},null,2);
 /* Registry deployment record — filled in after the BSC testnet deploy. */
-const REGISTRY=null;
+const REGISTRY={"network": "BNB Smart Chain Testnet", "chainId": 97, "rpc": "https://bsc-testnet-dataseed.bnbchain.org", "contract": "PolicyRegistry", "address": "0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c", "deployer": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0", "explorer": "https://testnet.bscscan.com/address/0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c", "policyId": 1, "commitment": "0xdc38f55868cc0d10b58bad765142e8e09ed70defa661558f6ee811685b363c82", "verdictCount": 3, "commitmentVerified": true, "transactions": [{"label": "deploy PolicyRegistry", "hash": "0x7b20402ac6a5be10e25617d1468245b52d4e272babaaf0946561b0002d384bae"}, {"label": "registerPolicy (sealed commitment)", "hash": "0x19abdf6683e58a174227e7a92524c00559aeb0f8806c54e972695f52bd475a9e"}, {"label": "recordVerdict ALLOW", "hash": "0x5ca87a51bbee98948f77030035165a0034737c2c8152f395b0294d76417fa503"}, {"label": "recordVerdict REVIEW", "hash": "0x6f97bb1a896ffd2e37ab783785e5fbbfd4e368426ed458fa94f408df2240e5c6"}, {"label": "recordVerdict BLOCK", "hash": "0xdca8a01afb8dca3bb1f64443cee9953e55d723e26e8a153cda09c5af4bc71f78"}], "deployedAt": "2026-12-16T03:24:27.934Z"};
 if(REGISTRY){
  $('reg-address').innerHTML=`<a href="${REGISTRY.explorer}" target="_blank" rel="noopener">${REGISTRY.address}</a>`;
  $('reg-commitment').textContent=REGISTRY.commitment;

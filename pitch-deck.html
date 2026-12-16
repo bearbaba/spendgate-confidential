@@ -148,7 +148,7 @@ The agent proposes. The gate decides. <b style="color:var(--txt)">The budget sta
 <li>Intent + receipt hashes per verdict; freeze flag public</li>
 <li><code>verifyCommitment()</code> for auditors; contents never on-chain</li></ul></div>
 </div>
-<p class="lead" style="margin-top:28px;font-size:20px">Tamper-evident without disclosure: quietly changing the policy or rewriting a verdict breaks the hashes. <span class="amb">Deployment to BSC testnet (chain 97) is pending tBNB gas — script ready, no address claimed yet.</span></p>
+<p class="lead" style="margin-top:28px;font-size:20px">Tamper-evident without disclosure: quietly changing the policy or rewriting a verdict breaks the hashes. <span class="amb">Deployed on BSC testnet (chain 97): 0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c — commitment verified on-chain, 3 verdicts anchored.</span></p>
 <div class="foot"><span><b>SpendGate Confidential</b> · Architecture</span><span>07 / 10</span></div></section>
 
 <!-- 8 DEMO / EVIDENCE -->
@@ -187,7 +187,7 @@ sig ed25519:2Vg9qKQ8u5MuYx43…
 <div class="card"><h3>Honest limits</h3><ul>
 <li>Registry <b style="color:var(--txt)">anchors, does not enforce</b> — enforcement is gate BLOCK + ALLOW-only execution.</li>
 <li>Repeated probing could binary-search a threshold → rate-limiting + BLOCK alerts on roadmap.</li>
-<li>Demo state is ephemeral; no real-money execution yet. BSC testnet deploy pending gas.</li></ul></div>
+<li>Demo state is ephemeral; no real-money execution yet. BSC testnet registry live.</li></ul></div>
 </div>
 <p class="lead" style="margin-top:28px;font-size:20px">Hardening path: TEE attestation / ZK proof of correct evaluation against the sealed commitment — provable, not trusted.</p>
 <div class="foot"><span><b>SpendGate Confidential</b> · Trust &amp; limits</span><span>09 / 10</span></div></section>
@@ -202,7 +202,7 @@ sig ed25519:2Vg9qKQ8u5MuYx43…
 <li>✅ <b style="color:var(--txt)">App</b> — bearbaba.github.io/spendgate-confidential</li>
 <li>✅ <b style="color:var(--txt)">Video pitch</b> — 37s real screen recording</li>
 <li>📝 <b style="color:var(--txt)">X post</b> — drafted, posted at submission</li>
-<li>⏳ BSC testnet deploy once tBNB gas is funded — real address/tx added then, not before</li></ul>
+<li>✅ BSC testnet deploy live: 0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c</li></ul>
 <p style="margin-top:14px">Submission opens 2027-01-01 · deadline 2027-01-15 23:59 UTC</p></div>
 <div class="card"><h3>Beyond the hackathon</h3><ul>
 <li>Authenticated gate API, per-agent keys, anti-probing rate limits</li>

@@ -142,7 +142,7 @@ In the public demo, the "sealed" policy is visible in the page so judges can ver
 | Live app: Live Gate, NEAR dry-run, sealed policy, SHA-256 audit trail | https://bearbaba.github.io/spendgate-confidential/ | ✅ Live |
 | Real NEAR Intents 1Click quote (signed, `dry: true`, no deposit address, no funds moved) | [`scripts/near-dry-run.mjs`](scripts/near-dry-run.mjs), [`media/near-dry-run-evidence.txt`](media/near-dry-run-evidence.txt) | ✅ Captured: 10.0 USDC → 4.2289… wNEAR ($9.98), est. 47s, signed `ed25519:2Vg9qKQ8u5MuYx43…`, 2026-12-16 |
 | Confidential 1Click quote | — | ⚠️ Requires partner JWT (401 unauthenticated); production holds it server-side. The captured dry-run is a standard signed quote, labeled as such — not presented as a confidential quote |
-| BNB Chain `PolicyRegistry` (commitments, verdict anchoring, freeze, auditor verify) | [`contracts/PolicyRegistry.sol`](contracts/PolicyRegistry.sol), [`scripts/deploy-bnb-testnet.mjs`](scripts/deploy-bnb-testnet.mjs) | ⏳ **Written and compile-ready; deployment to BSC testnet (chain 97) is pending tBNB gas** for the deployer wallet. There is **no contract address or transaction hash yet** — none is claimed anywhere in this repo. The deploy script registers a sealed-policy commitment, anchors ALLOW/REVIEW/BLOCK sample verdicts, reads state back, and writes `deployments/bsc-testnet.json` |
+| BNB Chain `PolicyRegistry` (commitments, verdict anchoring, freeze, auditor verify) | [`contracts/PolicyRegistry.sol`](contracts/PolicyRegistry.sol), [`scripts/deploy-bnb-testnet.mjs`](scripts/deploy-bnb-testnet.mjs) | ✅ **Deployed on BSC testnet (chain 97):** [`0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c`](https://testnet.bscscan.com/address/0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c). Sealed-policy commitment registered, ALLOW/REVIEW/BLOCK verdicts anchored, `verifyCommitment` read back **true** on-chain. Deploy tx [`0x7b20402ac6a5be10e25617d1468245b52d4e272babaaf0946561b0002d384bae`](https://testnet.bscscan.com/tx/0x7b20402ac6a5be10e25617d1468245b52d4e272babaaf0946561b0002d384bae); full record in `deployments/bsc-testnet.json` |
 | Video pitch (real screen recording of the live app) | [`media/spendgate-pitch.mp4`](media/spendgate-pitch.mp4) | ✅ 37s |
 | Pitch deck | [`pitch-deck.html`](pitch-deck.html) / `pitch-deck.pdf` | ✅ |
 | X post | [`X-POST-DRAFT.md`](X-POST-DRAFT.md) | 📝 Drafted; posted at submission time |
@@ -207,7 +207,7 @@ X-POST-DRAFT.md                 X post draft for submission
 
 Submission opens **2027-01-01**; deadline **2027-01-15 23:59 UTC** (06:59, 16/01/2027 Vietnam time). The submission is four links:
 
-1. **Codebase** — this repository. ✅ (BSC testnet deployment record added once tBNB gas is funded and `scripts/deploy-bnb-testnet.mjs` has run — real address/tx only, added then and not before.)
+1. **Codebase** — this repository. ✅ BSC testnet deployment live: [`0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c`](https://testnet.bscscan.com/address/0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c).
 2. **App website** — https://bearbaba.github.io/spendgate-confidential/ ✅ live.
 3. **X post** — drafted in [`X-POST-DRAFT.md`](X-POST-DRAFT.md); posted from the project account at submission time, link added here.
 4. **Video pitch** — [`media/spendgate-pitch.mp4`](media/spendgate-pitch.mp4) ✅ recorded from the real app; uploaded and linked at submission.
